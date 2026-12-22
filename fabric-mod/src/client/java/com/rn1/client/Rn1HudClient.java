@@ -2,12 +2,15 @@ package com.rn1.client;
 
 import com.rn1.client.cosmetics.LocalCosmeticsConfig;
 import com.rn1.client.gui.Rn1ModMenuScreen;
+import com.rn1.client.gui.Rn1TitleScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderTickCounter;
@@ -32,6 +35,12 @@ public class Rn1HudClient implements ClientModInitializer {
         fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.rn1client.fullbright", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, RN1_CATEGORY));
 
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen) {
+                client.setScreen(new Rn1TitleScreen());
+            }
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (openMenuKey.wasPressed() && mc.player != null) {
                 mc.setScreen(new Rn1ModMenuScreen(mc.currentScreen));
@@ -51,28 +60,36 @@ public class Rn1HudClient implements ClientModInitializer {
         if (mc.player == null || mc.options.hudHidden) return;
         LocalCosmeticsConfig cfg = LocalCosmeticsConfig.get();
 
+        int textColor = cfg.parseColor(cfg.hudTextColor, 0xFFA855F7);
+        int bgColor = 0xAA0B0813;
         int y = 6;
+
         if (cfg.showFps) {
-            ctx.fill(6, y, 86, y + 14, 0xAA0B0813);
-            ctx.drawTextWithShadow(mc.textRenderer, "§dRN1 §f" + mc.getCurrentFps() + " FPS", 10, y + 3, 0xFFFFFF);
+            drawHudBox(ctx, mc, "RN1 " + mc.getCurrentFps() + " FPS", 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
             y += 16;
         }
         if (cfg.showPing && !cfg.streamerMode && mc.getNetworkHandler() != null) {
             PlayerListEntry entry = mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
             int ping = entry != null ? entry.getLatency() : 0;
-            ctx.fill(6, y, 86, y + 14, 0xAA0B0813);
-            ctx.drawTextWithShadow(mc.textRenderer, "§aPing: §f" + ping + "ms", 10, y + 3, 0xFFFFFF);
+            drawHudBox(ctx, mc, "Ping: " + ping + "ms", 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
             y += 16;
         }
         if (cfg.showSprint && mc.player.isSprinting()) {
-            ctx.fill(6, y, 86, y + 14, 0xAA0B0813);
-            ctx.drawTextWithShadow(mc.textRenderer, "§d[Sprinting]", 10, y + 3, 0xFFFFFF);
+            drawHudBox(ctx, mc, "[Sprinting]", 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
             y += 16;
         }
         if (cfg.showTotem) {
             int totems = mc.player.getInventory().count(Items.TOTEM_OF_UNDYING);
-            ctx.fill(6, y, 86, y + 14, 0xAA0B0813);
-            ctx.drawTextWithShadow(mc.textRenderer, "§eTotems: §f" + totems, 10, y + 3, 0xFFFFFF);
+            drawHudBox(ctx, mc, "Totems: " + totems, 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
         }
+    }
+
+    private void drawHudBox(DrawContext ctx, MinecraftClient mc, String text, int x, int y,
+                            int textColor, int bgColor, boolean showBg, boolean shadow) {
+        int w = mc.textRenderer.getWidth(text) + 8;
+        if (showBg) {
+            ctx.fill(x, y, x + w, y + 14, bgColor);
+        }
+        ctx.drawText(mc.textRenderer, text, x + 4, y + 3, textColor, shadow);
     }
 }
