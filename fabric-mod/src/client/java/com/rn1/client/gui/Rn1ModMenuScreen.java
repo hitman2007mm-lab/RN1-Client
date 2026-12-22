@@ -16,6 +16,7 @@ public class Rn1ModMenuScreen extends Screen {
     private String topTab = "MODS";
     private String filter = "ALL";
     private String optionsModName = null;
+    private int page = 0;
 
     private static final String[] COLOR_PRESETS = {
             "#A855F7", "#FFFFFF", "#22C55E", "#38BDF8", "#FACC15", "#EF4444", "#F97316", "#EC4899"
@@ -54,13 +55,17 @@ public class Rn1ModMenuScreen extends Screen {
         int sideW = 95;
 
         // Top Navigation Tabs
-        String[] topTabs = {"MODS", "SETTINGS", "WAYPOINTS"};
+        String[] topTabs = {"MODS", "SETTINGS", "INSTALLED"};
         int topTabW = 68;
         int topTabStartX = x0 + 145;
         for (int i = 0; i < topTabs.length; i++) {
             final String t = topTabs[i];
             String label = t.equals(topTab) ? "§f§l" + t : "§7" + t;
             this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                if (t.equals("INSTALLED") && this.client != null) {
+                    this.client.setScreen(new Rn1InstalledModsScreen(this));
+                    return;
+                }
                 topTab = t;
                 optionsModName = null;
                 init();
@@ -89,7 +94,7 @@ public class Rn1ModMenuScreen extends Screen {
 
         int contentX = x0 + sideW + 10;
 
-        // OPTIONS Page (Colors & HUD settings)
+        // OPTIONS Page (Colors, Shadow, Background & Size Scale)
         if (optionsModName != null) {
             this.addDrawableChild(ButtonWidget.builder(Text.literal("§f←"), b -> {
                 optionsModName = null;
@@ -101,17 +106,34 @@ public class Rn1ModMenuScreen extends Screen {
                         cfg.hudTextShadow = !cfg.hudTextShadow;
                         cfg.save();
                         b.setMessage(Text.literal("Text Shadow: " + (cfg.hudTextShadow ? "§a§lON" : "§c§lOFF")));
-                    }).dimensions(contentX, y0 + 90, 195, 22).build());
+                    }).dimensions(contentX, y0 + 84, 195, 22).build());
 
             this.addDrawableChild(ButtonWidget.builder(
                     Text.literal("Show Background: " + (cfg.hudShowBackground ? "§a§lON" : "§c§lOFF")), b -> {
                         cfg.hudShowBackground = !cfg.hudShowBackground;
                         cfg.save();
                         b.setMessage(Text.literal("Show Background: " + (cfg.hudShowBackground ? "§a§lON" : "§c§lOFF")));
-                    }).dimensions(contentX + 205, y0 + 90, 195, 22).build());
+                    }).dimensions(contentX + 205, y0 + 84, 195, 22).build());
 
+            // HUD Scale Controls (- / Reset / +)
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§c§l-"), b -> {
+                cfg.hudScale = Math.max(0.5f, Math.round((cfg.hudScale - 0.1f) * 10f) / 10f);
+                cfg.save();
+            }).dimensions(contentX, y0 + 132, 32, 20).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§f1.0x"), b -> {
+                cfg.hudScale = 1.0f;
+                cfg.save();
+            }).dimensions(contentX + 38, y0 + 132, 52, 20).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§a§l+"), b -> {
+                cfg.hudScale = Math.min(2.5f, Math.round((cfg.hudScale + 0.1f) * 10f) / 10f);
+                cfg.save();
+            }).dimensions(contentX + 96, y0 + 132, 32, 20).build());
+
+            // Color Presets
             int cx = contentX;
-            int cy = y0 + 150;
+            int cy = y0 + 184;
             for (String hex : COLOR_PRESETS) {
                 final String chosen = hex;
                 boolean selected = hex.equalsIgnoreCase(cfg.hudTextColor);
@@ -123,38 +145,46 @@ public class Rn1ModMenuScreen extends Screen {
                         }).dimensions(cx, cy, 24, 24).build());
                 cx += 28;
             }
-
-            this.addDrawableChild(ButtonWidget.builder(
-                    Text.literal("§dNext Color"), b -> {
-                        int idx = 0;
-                        for (int i = 0; i < COLOR_PRESETS.length; i++) {
-                            if (COLOR_PRESETS[i].equalsIgnoreCase(cfg.hudTextColor)) {
-                                idx = (i + 1) % COLOR_PRESETS.length;
-                                break;
-                            }
-                        }
-                        cfg.hudTextColor = COLOR_PRESETS[idx];
-                        cfg.save();
-                        init();
-                    }).dimensions(contentX, y0 + 190, 110, 22).build());
             return;
         }
 
         // Category Filter Pills
-        String[] filters = {"ALL", "HUD", "PVP", "COSMETICS", "STREAMER"};
+        String[] filters = {"ALL", "HUD", "PVP", "MECHANIC", "COSMETICS"};
         int fx = contentX;
         for (String f : filters) {
             final String cat = f;
-            int fw = Math.max(40, f.length() * 6 + 14);
+            int fw = Math.max(38, f.length() * 6 + 12);
             String label = f.equals(filter) ? "§d§l" + f : "§7" + f;
             this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
                 filter = cat;
+                page = 0;
                 init();
             }).dimensions(fx, y0 + 40, fw, 18).build());
-            fx += fw + 5;
+            fx += fw + 4;
         }
 
         List<ModCard> visible = getVisibleCards(cfg);
+        int perPage = 6;
+        int totalPages = Math.max(1, (int) Math.ceil(visible.size() / (double) perPage));
+        if (page >= totalPages) page = totalPages - 1;
+        int startIdx = page * perPage;
+        int endIdx = Math.min(startIdx + perPage, visible.size());
+
+        // Pagination buttons (< >)
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("§7<"), b -> {
+            if (page > 0) {
+                page--;
+                init();
+            }
+        }).dimensions(x0 + winW - 56, y0 + 40, 20, 18).build());
+
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("§7>"), b -> {
+            if (page < totalPages - 1) {
+                page++;
+                init();
+            }
+        }).dimensions(x0 + winW - 32, y0 + 40, 20, 18).build());
+
         int gridX = contentX;
         int gridY = y0 + 66;
         int gridW = winW - sideW - 18;
@@ -163,11 +193,11 @@ public class Rn1ModMenuScreen extends Screen {
         int cardW = (gridW - gap * (cols - 1)) / cols;
         int cardH = 98;
 
-        int maxShow = Math.min(visible.size(), 6);
-        for (int i = 0; i < maxShow; i++) {
+        for (int i = startIdx; i < endIdx; i++) {
             ModCard card = visible.get(i);
-            int col = i % cols;
-            int row = i / cols;
+            int slot = i - startIdx;
+            int col = slot % cols;
+            int row = slot / cols;
             int cx = gridX + col * (cardW + gap);
             int cy = gridY + row * (cardH + gap);
 
@@ -191,19 +221,32 @@ public class Rn1ModMenuScreen extends Screen {
 
     private List<ModCard> getVisibleCards(LocalCosmeticsConfig cfg) {
         List<ModCard> allCards = new ArrayList<>();
+        // HUD Mods
         allCards.add(new ModCard("FPS Counter", "HUD", "FPS", () -> cfg.showFps, v -> cfg.showFps = v));
         allCards.add(new ModCard("Ping Counter", "HUD", "PING", () -> cfg.showPing, v -> cfg.showPing = v));
+        allCards.add(new ModCard("Coordinates", "HUD", "XYZ", () -> cfg.showCoords, v -> cfg.showCoords = v));
+        allCards.add(new ModCard("Day Counter", "HUD", "DAY", () -> cfg.showDayCounter, v -> cfg.showDayCounter = v));
+        allCards.add(new ModCard("Armor Status", "HUD", "ARMOR", () -> cfg.showArmor, v -> cfg.showArmor = v));
+        allCards.add(new ModCard("Keystrokes", "HUD", "KEYS", () -> cfg.showKeystrokes, v -> cfg.showKeystrokes = v));
         allCards.add(new ModCard("Toggle Sprint", "HUD", "SPRINT", () -> cfg.showSprint, v -> cfg.showSprint = v));
         allCards.add(new ModCard("Totem Counter", "HUD", "TOTEM", () -> cfg.showTotem, v -> cfg.showTotem = v));
-        allCards.add(new ModCard("Keystrokes", "HUD", "KEYS", () -> cfg.showKeystrokes, v -> cfg.showKeystrokes = v));
+        allCards.add(new ModCard("CPS Counter", "HUD", "CPS", () -> cfg.showCps, v -> cfg.showCps = v));
+        allCards.add(new ModCard("Direction HUD", "HUD", "DIR", () -> cfg.showCompass, v -> cfg.showCompass = v));
+        allCards.add(new ModCard("Potion Effects", "HUD", "POT", () -> cfg.showPotions, v -> cfg.showPotions = v));
+        allCards.add(new ModCard("Crosshair", "HUD", "+", () -> cfg.showCrosshair, v -> cfg.showCrosshair = v));
+
+        // Mechanic / PvP Mods
+        allCards.add(new ModCard("Freelook (Alt)", "MECHANIC", "LOOK", () -> cfg.freelook, v -> cfg.freelook = v));
         allCards.add(new ModCard("Fullbright (G)", "PVP", "LIGHT", () -> cfg.fullbright, v -> cfg.fullbright = v));
         allCards.add(new ModCard("Low Fire", "PVP", "FIRE", () -> cfg.lowFire, v -> cfg.lowFire = v));
-        allCards.add(new ModCard("Smooth Zoom", "PVP", "ZOOM", () -> cfg.zoomEnabled, v -> cfg.zoomEnabled = v));
+        allCards.add(new ModCard("Smooth Zoom", "MECHANIC", "ZOOM", () -> cfg.zoomEnabled, v -> cfg.zoomEnabled = v));
+        allCards.add(new ModCard("Streamer Mode", "MECHANIC", "LIVE", () -> cfg.streamerMode, v -> cfg.streamerMode = v));
+
+        // Cosmetics
         allCards.add(new ModCard("Local Cape", "COSMETICS", "CAPE", () -> cfg.capeEnabled, v -> cfg.capeEnabled = v));
         allCards.add(new ModCard("Wings", "COSMETICS", "WING", () -> cfg.wingsEnabled, v -> cfg.wingsEnabled = v));
         allCards.add(new ModCard("Scarf", "COSMETICS", "SCARF", () -> cfg.scarfEnabled, v -> cfg.scarfEnabled = v));
         allCards.add(new ModCard("Halo", "COSMETICS", "HALO", () -> cfg.haloEnabled, v -> cfg.haloEnabled = v));
-        allCards.add(new ModCard("Streamer Mode", "STREAMER", "LIVE", () -> cfg.streamerMode, v -> cfg.streamerMode = v));
 
         List<ModCard> visible = new ArrayList<>();
         for (ModCard c : allCards) {
@@ -238,17 +281,18 @@ public class Rn1ModMenuScreen extends Screen {
 
         if (optionsModName != null) {
             context.drawTextWithShadow(this.textRenderer, "§f§l" + optionsModName, contentX + 28, y0 + 45, 0xFFFFFFFF);
-            context.drawTextWithShadow(this.textRenderer, "§7Customize how this module looks on your HUD.", contentX, y0 + 68, 0xFFFFFFFF);
-            context.drawTextWithShadow(this.textRenderer, "§7COLOR", contentX, y0 + 126, 0xFFFFFFFF);
-            context.drawTextWithShadow(this.textRenderer, "§fText Color:", contentX, y0 + 137, 0xFFFFFFFF);
+            context.drawTextWithShadow(this.textRenderer, "§7Customize HUD size, style, and color.", contentX, y0 + 66, 0xFFFFFFFF);
+
+            context.drawTextWithShadow(this.textRenderer, "§7HUD SIZE (SCALE): §d§l" + String.format("%.1fx", cfg.hudScale), contentX, y0 + 118, 0xFFFFFFFF);
+            context.drawTextWithShadow(this.textRenderer, "§7TEXT COLOR:", contentX, y0 + 170, 0xFFFFFFFF);
 
             int currentColor = cfg.parseColor(cfg.hudTextColor, 0xFFA855F7);
-            context.fill(contentX + 240, y0 + 150, contentX + 264, y0 + 174, 0xFFFFFFFF);
-            context.fill(contentX + 241, y0 + 151, contentX + 263, y0 + 173, currentColor);
-            context.drawTextWithShadow(this.textRenderer, "§f" + cfg.hudTextColor, contentX + 270, y0 + 158, 0xFFFFFFFF);
+            context.fill(contentX + 240, y0 + 184, contentX + 264, y0 + 208, 0xFFFFFFFF);
+            context.fill(contentX + 241, y0 + 185, contentX + 263, y0 + 207, currentColor);
+            context.drawTextWithShadow(this.textRenderer, "§f" + cfg.hudTextColor, contentX + 270, y0 + 192, 0xFFFFFFFF);
 
             int cx = contentX;
-            int cy = y0 + 150;
+            int cy = y0 + 184;
             for (String hex : COLOR_PRESETS) {
                 int col = cfg.parseColor(hex, 0xFFA855F7);
                 context.fill(cx + 1, cy + 1, cx + 23, cy + 23, col);
@@ -259,6 +303,14 @@ public class Rn1ModMenuScreen extends Screen {
         }
 
         List<ModCard> visible = getVisibleCards(cfg);
+        int perPage = 6;
+        int totalPages = Math.max(1, (int) Math.ceil(visible.size() / (double) perPage));
+        int startIdx = page * perPage;
+        int endIdx = Math.min(startIdx + perPage, visible.size());
+
+        // Page indicator
+        context.drawTextWithShadow(this.textRenderer, "§7" + (page + 1) + "/" + totalPages, x0 + winW - 84, y0 + 45, 0xFFFFFFFF);
+
         int gridX = contentX;
         int gridY = y0 + 66;
         int gridW = winW - sideW - 18;
@@ -267,11 +319,11 @@ public class Rn1ModMenuScreen extends Screen {
         int cardW = (gridW - gap * (cols - 1)) / cols;
         int cardH = 98;
 
-        int maxShow = Math.min(visible.size(), 6);
-        for (int i = 0; i < maxShow; i++) {
+        for (int i = startIdx; i < endIdx; i++) {
             ModCard card = visible.get(i);
-            int col = i % cols;
-            int row = i / cols;
+            int slot = i - startIdx;
+            int col = slot % cols;
+            int row = slot / cols;
             int cx = gridX + col * (cardW + gap);
             int cy = gridY + row * (cardH + gap);
 
@@ -281,9 +333,9 @@ public class Rn1ModMenuScreen extends Screen {
             context.fill(cx, cy, cx + cardW, cy + cardH, 0xFF1A1A28);
             context.fill(cx, cy + cardH - 2, cx + cardW, cy + cardH, accent);
 
-            int bx = cx + cardW / 2 - 20;
+            int bx = cx + cardW / 2 - 22;
             int by = cy + 10;
-            context.fill(bx, by, bx + 40, by + 20, 0xFF26263A);
+            context.fill(bx, by, bx + 44, by + 20, 0xFF26263A);
             context.drawCenteredTextWithShadow(this.textRenderer, "§d§l" + card.badge, cx + cardW / 2, by + 6, 0xFFFFFFFF);
             context.drawCenteredTextWithShadow(this.textRenderer, "§f" + card.name, cx + cardW / 2, cy + 36, 0xFFFFFFFF);
         }
