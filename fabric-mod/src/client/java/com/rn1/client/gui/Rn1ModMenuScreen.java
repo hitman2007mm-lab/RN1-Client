@@ -6,14 +6,39 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class Rn1ModMenuScreen extends Screen {
     private final Screen parent;
-    private String activeTab = "HUD";
+    private String topTab = "MODS";
+    private String filter = "ALL";
+    private String optionsModName = null;
+
+    private static final String[] COLOR_PRESETS = {
+            "#A855F7", "#FFFFFF", "#22C55E", "#38BDF8", "#FACC15", "#EF4444", "#F97316", "#EC4899"
+    };
+
+    private static class ModCard {
+        final String name;
+        final String category;
+        final String badge;
+        final BooleanSupplier getter;
+        final Consumer<Boolean> setter;
+
+        ModCard(String name, String category, String badge, BooleanSupplier getter, Consumer<Boolean> setter) {
+            this.name = name;
+            this.category = category;
+            this.badge = badge;
+            this.getter = getter;
+            this.setter = setter;
+        }
+    }
 
     public Rn1ModMenuScreen(Screen parent) {
-        super(Text.literal("RN1 Client — Mod Menu"));
+        super(Text.literal("RN1 Client"));
         this.parent = parent;
     }
 
@@ -21,83 +46,253 @@ public class Rn1ModMenuScreen extends Screen {
     protected void init() {
         this.clearChildren();
         LocalCosmeticsConfig cfg = LocalCosmeticsConfig.get();
-        int cx = this.width / 2;
-        int top = this.height / 2 - 115;
 
-        String[] tabs = {"HUD", "PvP", "Cosmetics", "Streamer"};
-        int tabW = 72;
-        int totalW = tabs.length * (tabW + 6) - 6;
-        int startTabX = cx - totalW / 2;
-        for (int i = 0; i < tabs.length; i++) {
-            final String t = tabs[i];
-            String label = t.equals(activeTab) ? "§d§l" + t : "§7" + t;
+        int winW = Math.min(540, this.width - 24);
+        int winH = Math.min(310, this.height - 24);
+        int x0 = (this.width - winW) / 2;
+        int y0 = (this.height - winH) / 2;
+        int sideW = 95;
+
+        // Top Navigation Tabs
+        String[] topTabs = {"MODS", "SETTINGS", "WAYPOINTS"};
+        int topTabW = 68;
+        int topTabStartX = x0 + 145;
+        for (int i = 0; i < topTabs.length; i++) {
+            final String t = topTabs[i];
+            String label = t.equals(topTab) ? "§f§l" + t : "§7" + t;
             this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
-                activeTab = t;
+                topTab = t;
+                optionsModName = null;
                 init();
-            }).dimensions(startTabX + i * (tabW + 6), top + 28, tabW, 20).build());
+            }).dimensions(topTabStartX + i * (topTabW + 6), y0 + 8, topTabW, 18).build());
         }
 
-        int y = top + 60;
-        int w = 260;
-        int h = 22;
-        int gap = 27;
-
-        if (activeTab.equals("HUD")) {
-            addToggle(cx - w/2, y, w, h, "FPS Counter", cfg.showFps, v -> cfg.showFps = v);
-            addToggle(cx - w/2, y + gap, w, h, "Keystrokes + CPS", cfg.showKeystrokes, v -> cfg.showKeystrokes = v);
-            addToggle(cx - w/2, y + gap*2, w, h, "Sprint Indicator", cfg.showSprint, v -> cfg.showSprint = v);
-            addToggle(cx - w/2, y + gap*3, w, h, "Ping Counter", cfg.showPing, v -> cfg.showPing = v);
-            addToggle(cx - w/2, y + gap*4, w, h, "Armor & Totem Counter", cfg.showArmor, v -> { cfg.showArmor = v; cfg.showTotem = v; });
-        } else if (activeTab.equals("PvP")) {
-            addToggle(cx - w/2, y, w, h, "Fullbright (G Key)", cfg.fullbright, v -> cfg.fullbright = v);
-            addToggle(cx - w/2, y + gap, w, h, "Low Fire", cfg.lowFire, v -> cfg.lowFire = v);
-            addToggle(cx - w/2, y + gap*2, w, h, "Smooth Zoom (C Key)", cfg.zoomEnabled, v -> cfg.zoomEnabled = v);
-        } else if (activeTab.equals("Cosmetics")) {
-            addToggle(cx - w/2, y, w, h, "Local Cape", cfg.capeEnabled, v -> cfg.capeEnabled = v);
-            addToggle(cx - w/2, y + gap, w, h, "Wings", cfg.wingsEnabled, v -> cfg.wingsEnabled = v);
-            addToggle(cx - w/2, y + gap*2, w, h, "Scarf", cfg.scarfEnabled, v -> cfg.scarfEnabled = v);
-            addToggle(cx - w/2, y + gap*3, w, h, "Halo", cfg.haloEnabled, v -> cfg.haloEnabled = v);
-        } else if (activeTab.equals("Streamer")) {
-            addToggle(cx - w/2, y, w, h, "Streamer Mode (Hide IP/Ping)", cfg.streamerMode, v -> cfg.streamerMode = v);
-        }
-
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("§a✔ Save & Close"), btn -> {
+        // Close Button (X)
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("§c§l✕"), b -> {
             cfg.save();
             if (this.client != null) this.client.setScreen(this.parent);
-        }).dimensions(cx - 80, top + 206, 160, 24).build());
+        }).dimensions(x0 + winW - 26, y0 + 8, 18, 18).build());
+
+        // Left Sidebar Profiles
+        String[] profiles = {"Default", "BoxPvP", "Crystal", "OneBlock"};
+        for (int i = 0; i < profiles.length; i++) {
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§7" + profiles[i]), b -> {
+                cfg.save();
+            }).dimensions(x0 + 8, y0 + 40 + i * 22, sideW - 12, 18).build());
+        }
+
+        // Bottom Left Save Button
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("§d§lSAVE & CLOSE"), b -> {
+            cfg.save();
+            if (this.client != null) this.client.setScreen(this.parent);
+        }).dimensions(x0 + 8, y0 + winH - 28, sideW - 12, 20).build());
+
+        int contentX = x0 + sideW + 10;
+
+        // OPTIONS Page (Colors & HUD settings)
+        if (optionsModName != null) {
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§f←"), b -> {
+                optionsModName = null;
+                init();
+            }).dimensions(contentX, y0 + 40, 22, 18).build());
+
+            this.addDrawableChild(ButtonWidget.builder(
+                    Text.literal("Text Shadow: " + (cfg.hudTextShadow ? "§a§lON" : "§c§lOFF")), b -> {
+                        cfg.hudTextShadow = !cfg.hudTextShadow;
+                        cfg.save();
+                        b.setMessage(Text.literal("Text Shadow: " + (cfg.hudTextShadow ? "§a§lON" : "§c§lOFF")));
+                    }).dimensions(contentX, y0 + 90, 195, 22).build());
+
+            this.addDrawableChild(ButtonWidget.builder(
+                    Text.literal("Show Background: " + (cfg.hudShowBackground ? "§a§lON" : "§c§lOFF")), b -> {
+                        cfg.hudShowBackground = !cfg.hudShowBackground;
+                        cfg.save();
+                        b.setMessage(Text.literal("Show Background: " + (cfg.hudShowBackground ? "§a§lON" : "§c§lOFF")));
+                    }).dimensions(contentX + 205, y0 + 90, 195, 22).build());
+
+            int cx = contentX;
+            int cy = y0 + 150;
+            for (String hex : COLOR_PRESETS) {
+                final String chosen = hex;
+                boolean selected = hex.equalsIgnoreCase(cfg.hudTextColor);
+                this.addDrawableChild(ButtonWidget.builder(
+                        Text.literal(selected ? "§f●" : " "), b -> {
+                            cfg.hudTextColor = chosen;
+                            cfg.save();
+                            init();
+                        }).dimensions(cx, cy, 24, 24).build());
+                cx += 28;
+            }
+
+            this.addDrawableChild(ButtonWidget.builder(
+                    Text.literal("§dNext Color"), b -> {
+                        int idx = 0;
+                        for (int i = 0; i < COLOR_PRESETS.length; i++) {
+                            if (COLOR_PRESETS[i].equalsIgnoreCase(cfg.hudTextColor)) {
+                                idx = (i + 1) % COLOR_PRESETS.length;
+                                break;
+                            }
+                        }
+                        cfg.hudTextColor = COLOR_PRESETS[idx];
+                        cfg.save();
+                        init();
+                    }).dimensions(contentX, y0 + 190, 110, 22).build());
+            return;
+        }
+
+        // Category Filter Pills
+        String[] filters = {"ALL", "HUD", "PVP", "COSMETICS", "STREAMER"};
+        int fx = contentX;
+        for (String f : filters) {
+            final String cat = f;
+            int fw = Math.max(40, f.length() * 6 + 14);
+            String label = f.equals(filter) ? "§d§l" + f : "§7" + f;
+            this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                filter = cat;
+                init();
+            }).dimensions(fx, y0 + 40, fw, 18).build());
+            fx += fw + 5;
+        }
+
+        List<ModCard> visible = getVisibleCards(cfg);
+        int gridX = contentX;
+        int gridY = y0 + 66;
+        int gridW = winW - sideW - 18;
+        int cols = 3;
+        int gap = 8;
+        int cardW = (gridW - gap * (cols - 1)) / cols;
+        int cardH = 98;
+
+        int maxShow = Math.min(visible.size(), 6);
+        for (int i = 0; i < maxShow; i++) {
+            ModCard card = visible.get(i);
+            int col = i % cols;
+            int row = i / cols;
+            int cx = gridX + col * (cardW + gap);
+            int cy = gridY + row * (cardH + gap);
+
+            // OPTIONS button
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§7OPTIONS"), b -> {
+                optionsModName = card.name;
+                init();
+            }).dimensions(cx + 6, cy + cardH - 46, cardW - 12, 17).build());
+
+            // ENABLED / DISABLED toggle
+            boolean enabled = card.getter.getAsBoolean();
+            String btnText = enabled ? "§a§lENABLED" : "§c§lDISABLED";
+            this.addDrawableChild(ButtonWidget.builder(Text.literal(btnText), b -> {
+                boolean next = !card.getter.getAsBoolean();
+                card.setter.accept(next);
+                cfg.save();
+                b.setMessage(Text.literal(next ? "§a§lENABLED" : "§c§lDISABLED"));
+            }).dimensions(cx + 6, cy + cardH - 25, cardW - 12, 19).build());
+        }
     }
 
-    private void addToggle(int x, int y, int w, int h, String label, boolean init, Consumer<Boolean> setter) {
-        final boolean[] st = { init };
-        this.addDrawableChild(ButtonWidget.builder(fmt(label, st[0]), btn -> {
-            st[0] = !st[0];
-            setter.accept(st[0]);
-            LocalCosmeticsConfig.get().save();
-            btn.setMessage(fmt(label, st[0]));
-        }).dimensions(x, y, w, h).build());
-    }
+    private List<ModCard> getVisibleCards(LocalCosmeticsConfig cfg) {
+        List<ModCard> allCards = new ArrayList<>();
+        allCards.add(new ModCard("FPS Counter", "HUD", "FPS", () -> cfg.showFps, v -> cfg.showFps = v));
+        allCards.add(new ModCard("Ping Counter", "HUD", "PING", () -> cfg.showPing, v -> cfg.showPing = v));
+        allCards.add(new ModCard("Toggle Sprint", "HUD", "SPRINT", () -> cfg.showSprint, v -> cfg.showSprint = v));
+        allCards.add(new ModCard("Totem Counter", "HUD", "TOTEM", () -> cfg.showTotem, v -> cfg.showTotem = v));
+        allCards.add(new ModCard("Keystrokes", "HUD", "KEYS", () -> cfg.showKeystrokes, v -> cfg.showKeystrokes = v));
+        allCards.add(new ModCard("Fullbright (G)", "PVP", "LIGHT", () -> cfg.fullbright, v -> cfg.fullbright = v));
+        allCards.add(new ModCard("Low Fire", "PVP", "FIRE", () -> cfg.lowFire, v -> cfg.lowFire = v));
+        allCards.add(new ModCard("Smooth Zoom", "PVP", "ZOOM", () -> cfg.zoomEnabled, v -> cfg.zoomEnabled = v));
+        allCards.add(new ModCard("Local Cape", "COSMETICS", "CAPE", () -> cfg.capeEnabled, v -> cfg.capeEnabled = v));
+        allCards.add(new ModCard("Wings", "COSMETICS", "WING", () -> cfg.wingsEnabled, v -> cfg.wingsEnabled = v));
+        allCards.add(new ModCard("Scarf", "COSMETICS", "SCARF", () -> cfg.scarfEnabled, v -> cfg.scarfEnabled = v));
+        allCards.add(new ModCard("Halo", "COSMETICS", "HALO", () -> cfg.haloEnabled, v -> cfg.haloEnabled = v));
+        allCards.add(new ModCard("Streamer Mode", "STREAMER", "LIVE", () -> cfg.streamerMode, v -> cfg.streamerMode = v));
 
-    private Text fmt(String label, boolean on) {
-        return Text.literal(label + ": " + (on ? "§d[ON]" : "§8[OFF]"));
+        List<ModCard> visible = new ArrayList<>();
+        for (ModCard c : allCards) {
+            if (filter.equals("ALL") || c.category.equals(filter)) {
+                visible.add(c);
+            }
+        }
+        return visible;
     }
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, this.width, this.height, 0xCC0B0813);
+        context.fill(0, 0, this.width, this.height, 0x9905050A);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        int cx = this.width / 2;
-        int top = this.height / 2 - 115;
+        LocalCosmeticsConfig cfg = LocalCosmeticsConfig.get();
+        int winW = Math.min(540, this.width - 24);
+        int winH = Math.min(310, this.height - 24);
+        int x0 = (this.width - winW) / 2;
+        int y0 = (this.height - winH) / 2;
+        int sideW = 95;
+        int contentX = x0 + sideW + 10;
 
-        context.fill(cx - 160, top, cx + 160, top + 245, 0xDD0B0813);
-        context.fill(cx - 160, top, cx + 160, top + 3, 0xFFA855F7);
-        context.fill(cx - 160, top + 243, cx + 160, top + 245, 0xFF7E22CE);
-        context.drawCenteredTextWithShadow(this.textRenderer, "§d§lRN1 CLIENT §f— Mod Menu (Right Shift)", cx, top + 11, 0xFFFFFFFF);
+        context.fill(x0, y0, x0 + winW, y0 + winH, 0xE6111119);
+        context.fill(x0, y0, x0 + winW, y0 + 2, 0xFFA855F7);
+        context.fill(x0, y0 + 2, x0 + winW, y0 + 33, 0xFF181824);
+        context.drawTextWithShadow(this.textRenderer, "§d§lRN1 §f§lCLIENT", x0 + 12, y0 + 13, 0xFFFFFFFF);
+        context.fill(x0, y0 + 33, x0 + sideW, y0 + winH, 0xFF14141F);
+        context.fill(x0 + sideW, y0 + 33, x0 + sideW + 1, y0 + winH, 0xFF2B2B3D);
+
+        if (optionsModName != null) {
+            context.drawTextWithShadow(this.textRenderer, "§f§l" + optionsModName, contentX + 28, y0 + 45, 0xFFFFFFFF);
+            context.drawTextWithShadow(this.textRenderer, "§7Customize how this module looks on your HUD.", contentX, y0 + 68, 0xFFFFFFFF);
+            context.drawTextWithShadow(this.textRenderer, "§7COLOR", contentX, y0 + 126, 0xFFFFFFFF);
+            context.drawTextWithShadow(this.textRenderer, "§fText Color:", contentX, y0 + 137, 0xFFFFFFFF);
+
+            int currentColor = cfg.parseColor(cfg.hudTextColor, 0xFFA855F7);
+            context.fill(contentX + 240, y0 + 150, contentX + 264, y0 + 174, 0xFFFFFFFF);
+            context.fill(contentX + 241, y0 + 151, contentX + 263, y0 + 173, currentColor);
+            context.drawTextWithShadow(this.textRenderer, "§f" + cfg.hudTextColor, contentX + 270, y0 + 158, 0xFFFFFFFF);
+
+            int cx = contentX;
+            int cy = y0 + 150;
+            for (String hex : COLOR_PRESETS) {
+                int col = cfg.parseColor(hex, 0xFFA855F7);
+                context.fill(cx + 1, cy + 1, cx + 23, cy + 23, col);
+                cx += 28;
+            }
+            super.render(context, mouseX, mouseY, delta);
+            return;
+        }
+
+        List<ModCard> visible = getVisibleCards(cfg);
+        int gridX = contentX;
+        int gridY = y0 + 66;
+        int gridW = winW - sideW - 18;
+        int cols = 3;
+        int gap = 8;
+        int cardW = (gridW - gap * (cols - 1)) / cols;
+        int cardH = 98;
+
+        int maxShow = Math.min(visible.size(), 6);
+        for (int i = 0; i < maxShow; i++) {
+            ModCard card = visible.get(i);
+            int col = i % cols;
+            int row = i / cols;
+            int cx = gridX + col * (cardW + gap);
+            int cy = gridY + row * (cardH + gap);
+
+            boolean enabled = card.getter.getAsBoolean();
+            int accent = enabled ? 0xFF10B981 : 0xFFE11D48;
+
+            context.fill(cx, cy, cx + cardW, cy + cardH, 0xFF1A1A28);
+            context.fill(cx, cy + cardH - 2, cx + cardW, cy + cardH, accent);
+
+            int bx = cx + cardW / 2 - 20;
+            int by = cy + 10;
+            context.fill(bx, by, bx + 40, by + 20, 0xFF26263A);
+            context.drawCenteredTextWithShadow(this.textRenderer, "§d§l" + card.badge, cx + cardW / 2, by + 6, 0xFFFFFFFF);
+            context.drawCenteredTextWithShadow(this.textRenderer, "§f" + card.name, cx + cardW / 2, cy + 36, 0xFFFFFFFF);
+        }
+
         super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
-    public boolean shouldPause() { return false; }
+    public boolean shouldPause() {
+        return false;
+    }
 }
