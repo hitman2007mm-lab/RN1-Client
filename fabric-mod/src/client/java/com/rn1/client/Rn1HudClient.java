@@ -25,6 +25,7 @@ public class Rn1HudClient implements ClientModInitializer {
 
     private static KeyBinding openMenuKey;
     private static KeyBinding fullbrightKey;
+    private static KeyBinding freelookKey;
 
     @Override
     public void onInitializeClient() {
@@ -34,8 +35,9 @@ public class Rn1HudClient implements ClientModInitializer {
                 "key.rn1client.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, RN1_CATEGORY));
         fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.rn1client.fullbright", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, RN1_CATEGORY));
+        freelookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.rn1client.freelook", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, RN1_CATEGORY));
 
-        // استبدال شاشة البداية الأصلية بشاشة RN1 Client
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
                 client.setScreen(new Rn1TitleScreen());
@@ -51,6 +53,11 @@ public class Rn1HudClient implements ClientModInitializer {
                 cfg.fullbright = !cfg.fullbright;
                 cfg.save();
             }
+            if (freelookKey.wasPressed()) {
+                LocalCosmeticsConfig cfg = LocalCosmeticsConfig.get();
+                cfg.freelook = !cfg.freelook;
+                cfg.save();
+            }
         });
 
         HudRenderCallback.EVENT.register(this::renderHud);
@@ -63,8 +70,12 @@ public class Rn1HudClient implements ClientModInitializer {
 
         int textColor = cfg.parseColor(cfg.hudTextColor, 0xFFA855F7);
         int bgColor = 0xAA0B0813;
-        int y = 6;
+        float scale = Math.max(0.5f, Math.min(2.5f, cfg.hudScale));
 
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().scale(scale, scale);
+
+        int y = 6;
         if (cfg.showFps) {
             drawHudBox(ctx, mc, "RN1 " + mc.getCurrentFps() + " FPS", 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
             y += 16;
@@ -75,14 +86,35 @@ public class Rn1HudClient implements ClientModInitializer {
             drawHudBox(ctx, mc, "Ping: " + ping + "ms", 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
             y += 16;
         }
+        if (cfg.showCoords && !cfg.streamerMode) {
+            String coords = String.format("XYZ: %d / %d / %d",
+                    mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ());
+            drawHudBox(ctx, mc, coords, 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
+            y += 16;
+        }
+        if (cfg.showDayCounter && mc.world != null) {
+            long day = mc.world.getTimeOfDay() / 24000L;
+            drawHudBox(ctx, mc, "Day: " + day, 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
+            y += 16;
+        }
+        if (cfg.showCompass) {
+            drawHudBox(ctx, mc, "Facing: " + mc.player.getHorizontalFacing().asString().toUpperCase(), 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
+            y += 16;
+        }
         if (cfg.showSprint && mc.player.isSprinting()) {
             drawHudBox(ctx, mc, "[Sprinting]", 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
+            y += 16;
+        }
+        if (cfg.freelook) {
+            drawHudBox(ctx, mc, "[Freelook ON]", 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
             y += 16;
         }
         if (cfg.showTotem) {
             int totems = mc.player.getInventory().count(Items.TOTEM_OF_UNDYING);
             drawHudBox(ctx, mc, "Totems: " + totems, 6, y, textColor, bgColor, cfg.hudShowBackground, cfg.hudTextShadow);
         }
+
+        ctx.getMatrices().popMatrix();
     }
 
     private void drawHudBox(DrawContext ctx, MinecraftClient mc, String text, int x, int y,
