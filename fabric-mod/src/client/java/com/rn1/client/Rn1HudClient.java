@@ -13,9 +13,13 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Items;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class Rn1HudClient implements ClientModInitializer {
+    private static final KeyBinding.Category RN1_CATEGORY =
+            KeyBinding.Category.create(Identifier.of("rn1client", "main"));
+
     private static KeyBinding openMenuKey;
     private static KeyBinding fullbrightKey;
 
@@ -24,9 +28,9 @@ public class Rn1HudClient implements ClientModInitializer {
         LocalCosmeticsConfig.load();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.rn1client.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.rn1client"));
+                "key.rn1client.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, RN1_CATEGORY));
         fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.rn1client.fullbright", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.rn1client"));
+                "key.rn1client.fullbright", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, RN1_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (openMenuKey.wasPressed() && mc.player != null) {
