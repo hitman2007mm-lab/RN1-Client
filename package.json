@@ -1,0 +1,44 @@
+{
+  "name": "rn1-client",
+  "version": "10.0.0",
+  "description": "Rn1 Client v10.0 Ultimate - Purple Edition Launcher with Mod Store, Share Codes, Streamer Mode, Crash Doctor & In-Game Right Shift Menu",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.18.2",
+    "msmc": "^4.0.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.rn1.client",
+    "productName": "RN1 Client",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "RN1-Client-Setup-${version}.${ext}"
+    },
+    "files": [
+      "**/*",
+      "!fabric-mod/**"
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RN1 Client"
+    }
+  }
+}

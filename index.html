@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RN1 Client v10.0 Ultimate</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-frame">
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="rn1-logo-wrap">
+                    <div class="rn1-logo-text">RN<span>1</span></div>
+                    <div class="rn1-logo-sub">C L I E N T</div>
+                </div>
+                <nav class="side-nav">
+                    <button class="nav-item active" data-view="home" onclick="switchView('home', this)"><span class="nav-ico">⌂</span><span>Home</span></button>
+                    <button class="nav-item" data-view="servers" onclick="switchView('servers', this)"><span class="nav-ico">▶</span><span>Servers</span></button>
+                    <button class="nav-item" data-view="mods" onclick="switchView('mods', this)"><span class="nav-ico">⊞</span><span>Mods</span></button>
+                    <button class="nav-item" data-view="cosmetics" onclick="switchView('cosmetics', this)"><span class="nav-ico">◈</span><span>Cosmetics</span></button>
+                    <button class="nav-item" data-view="settings" onclick="switchView('settings', this)"><span class="nav-ico">⚙</span><span>Settings</span></button>
+                    <button class="nav-item" data-view="about" onclick="switchView('about', this)"><span class="nav-ico">ⓘ</span><span>About</span></button>
+                </nav>
+            </div>
+            <div class="sidebar-bottom">
+                <div class="profile-card" onclick="openLoginModal()">
+                    <div class="pf-avatar" id="chip-avatar">R</div>
+                    <div class="pf-info">
+                        <div class="pf-name" id="chip-name">_Rn1</div>
+                        <div class="pf-status"><span class="dot-green"></span><span id="greet-status">Online</span></div>
+                    </div>
+                    <span class="pf-arrow">›</span>
+                </div>
+                <div class="wave-bar"></div>
+            </div>
+        </aside>
+
+        <div class="content-area">
+            <header class="topbar">
+                <div class="top-tagline">PLAY <span class="sep">•</span> EXPLORE <span class="sep">•</span> ENJOY</div>
+                <div class="top-right">
+                    <button class="streamer-pill" id="streamer-btn" onclick="toggleStreamerMode()">🎥 Streamer: OFF</button>
+                    <button class="icon-btn" title="Changelog & News" onclick="toggleDrawer()">🔔</button>
+                    <div class="search-box">
+                        <span class="search-ico">⌕</span>
+                        <input type="text" id="global-search" placeholder="Search servers..." oninput="handleGlobalSearch(this.value)">
+                    </div>
+                    <button class="icon-btn" title="Open Mods Folder" onclick="openModsFolder()">⊟</button>
+                    <div class="win-controls">
+                        <button id="min-btn">—</button><button id="max-btn">▢</button><button id="close-btn">✕</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-scroll">
+                <!-- HOME -->
+                <section id="view-home" class="view active">
+                    <div class="hero-stage">
+                        <div class="hero-dragon-bg"></div>
+                        <div class="hero-center-content">
+                            <div class="hero-rn1">RN<span>1</span></div>
+                            <div class="hero-sub">C L I E N T</div>
+                            <div class="hero-line"><span>THE ULTIMATE MINECRAFT CLIENT</span></div>
+                            <button id="play-btn" class="play-now-btn"><span class="play-tri">▶</span><span id="play-btn-label">Play Now</span></button>
+                            <div class="preset-strip">
+                                <button class="preset-chip active" onclick="setPreset('boxpvp', this)">⚔ BoxPvP</button>
+                                <button class="preset-chip" onclick="setPreset('crystal', this)">💎 Crystal PvP</button>
+                                <button class="preset-chip" onclick="setPreset('ultra_fps', this)">⚡ Ultra FPS</button>
+                                <button class="preset-chip" onclick="setPreset('shaders', this)">✨ Shaders</button>
+                            </div>
+                            <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+                            <div class="status-line" id="status-text">Ready to launch • Fabric 1.21.11</div>
+                        </div>
+                    </div>
+
+                    <div class="home-bottom-grid">
+                        <div class="servers-section">
+                            <div class="section-head">
+                                <div class="sec-title"><span class="diamond">◆</span> Featured Servers</div>
+                                <span class="view-all" onclick="switchView('servers')">View All →</span>
+                            </div>
+                            <div class="featured-cards">
+                                <div class="srv-card" onclick="setServer('aura-mc.fun')">
+                                    <div class="srv-art aura-art">A<span class="live-badge">LIVE</span></div>
+                                    <div class="srv-foot">
+                                        <div><div class="srv-name">AuraMC</div><div class="srv-online"><span class="dot-green"></span> Online • Direct Join</div></div>
+                                        <span class="srv-go">›</span>
+                                    </div>
+                                </div>
+                                <div class="srv-card" onclick="setServer('eu.minemen.club')">
+                                    <div class="srv-art box-art"></div>
+                                    <div class="srv-foot">
+                                        <div><div class="srv-name">BoxPvP</div><div class="srv-online"><span class="dot-green"></span> Online • 856</div></div>
+                                        <span class="srv-go">›</span>
+                                    </div>
+                                </div>
+                                <div class="srv-card" onclick="setServer('mc.hypixel.net')">
+                                    <div class="srv-art sky-art"></div>
+                                    <div class="srv-foot">
+                                        <div><div class="srv-name">SkyPvP</div><div class="srv-online"><span class="dot-green"></span> Online • 1.2k</div></div>
+                                        <span class="srv-go">›</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="side-cards">
+                            <div class="info-box">
+                                <div class="box-title"><span class="purple-ico">⚡</span> Quick Links</div>
+                                <div class="quick-link" onclick="switchView('mods')"><span>Modrinth Store</span><span>›</span></div>
+                                <div class="quick-link" onclick="openShareModal()"><span>Share Config Code</span><span>›</span></div>
+                                <div class="quick-link" onclick="openModsFolder()"><span>Open Mods Folder</span><span>›</span></div>
+                            </div>
+                            <div class="info-box">
+                                <div class="box-title"><span class="purple-ico">ⓘ</span> Client Info</div>
+                                <div class="info-row"><span>Version:</span><strong>v10.0 Ultimate</strong></div>
+                                <div class="info-row"><span>Minecraft:</span><strong>1.21.11</strong></div>
+                                <div class="info-row"><span>Status:</span><strong class="txt-green">• Up to Date</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SERVERS -->
+                <section id="view-servers" class="view">
+                    <h2 class="page-heading">Featured &amp; Custom Servers</h2>
+                    <div class="cards-grid-3">
+                        <div class="glass-card" onclick="setServer('aura-mc.fun')"><h3>AuraMC</h3><p class="ip-hide">aura-mc.fun</p><span class="tag-purple">Direct Join</span></div>
+                        <div class="glass-card" onclick="setServer('mc.hypixel.net')"><h3>Hypixel Network</h3><p class="ip-hide">mc.hypixel.net</p><span class="tag-purple">PvP</span></div>
+                        <div class="glass-card" onclick="setServer('eu.minemen.club')"><h3>Minemen Club</h3><p class="ip-hide">eu.minemen.club</p><span class="tag-purple">Practice</span></div>
+                    </div>
+                    <div class="glass-card" style="margin-top:14px;">
+                        <label>Custom Server IP (auto-connect on Play Now):</label>
+                        <input type="text" id="server-input" class="text-input ip-hide" placeholder="e.g. aura-mc.fun">
+                    </div>
+                </section>
+
+                <!-- MODS -->
+                <section id="view-mods" class="view">
+                    <div class="mods-header">
+                        <div>
+                            <h2 class="page-heading" style="margin:0;">Mods Store &amp; Manager</h2>
+                            <small class="muted">Install Fabric 1.21.11 mods, toggle ON/OFF, or share your config code</small>
+                        </div>
+                        <div class="mods-tabs">
+                            <button class="sub-tab active" id="subtab-installed" onclick="switchModsTab('installed')">Installed</button>
+                            <button class="sub-tab" id="subtab-store" onclick="switchModsTab('store')">Modrinth Store</button>
+                            <button class="ghost-btn" onclick="openShareModal()">📤 Share Code</button>
+                            <button class="ghost-btn" onclick="openModsFolder()">Folder</button>
+                        </div>
+                    </div>
+                    <div id="mods-panel-installed">
+                        <div class="toolbar-row">
+                            <input type="text" id="filter-installed" class="text-input" placeholder="Filter installed mods..." oninput="renderInstalledMods()">
+                            <button class="ghost-btn" onclick="loadInstalledMods()">↻ Refresh</button>
+                        </div>
+                        <div id="installed-mods-list" class="mod-list"></div>
+                    </div>
+                    <div id="mods-panel-store" style="display:none;">
+                        <div class="toolbar-row">
+                            <input type="text" id="store-search" class="text-input" placeholder="Search Modrinth (sodium, iris, modmenu, zoomify)...">
+                            <button class="play-now-btn mini" onclick="searchStore()">Search</button>
+                        </div>
+                        <div id="store-results" class="store-grid"></div>
+                    </div>
+                </section>
+
+                <!-- COSMETICS & IN-GAME HUD -->
+                <section id="view-cosmetics" class="view">
+                    <h2 class="page-heading">Cosmetics &amp; In-Game HUD (Right Shift)</h2>
+                    <div class="cos-layout">
+                        <div class="cos-grid">
+                            <div class="glass-card">
+                                <div class="row-between"><h3>Cape</h3><label class="switch"><input type="checkbox" id="cape-enabled"><span class="slider"></span></label></div>
+                                <select id="cape-style"><option value="rn1_dark">RN1 Dark Purple</option><option value="cyber_cyan">Cyber Cyan</option><option value="custom">Custom PNG</option></select>
+                                <button id="pick-cape-btn" class="ghost-btn">Choose PNG</button>
+                            </div>
+                            <div class="glass-card">
+                                <div class="row-between"><h3>Wings</h3><label class="switch"><input type="checkbox" id="wings-enabled"><span class="slider"></span></label></div>
+                                <select id="wings-style"><option value="dragon_purple">Ender Dragon Purple</option><option value="dragon_cyan">Dragon Cyan</option><option value="angel_white">Angel White</option></select>
+                            </div>
+                            <div class="glass-card">
+                                <div class="row-between"><h3>Scarf &amp; Halo</h3><label class="switch"><input type="checkbox" id="scarf-enabled"><span class="slider"></span></label></div>
+                                <div class="row-between"><span class="muted">Glow Color</span><input type="color" id="scarf-color" value="#a855f7" oninput="updatePreview()"></div>
+                            </div>
+                            <div class="glass-card">
+                                <div class="row-between"><h3>HUD &amp; PvP</h3><label class="switch"><input type="checkbox" id="show-fps" checked><span class="slider"></span></label></div>
+                                <div class="row-between"><span class="muted">Fullbright (G Key)</span><input type="checkbox" id="fullbright"></div>
+                                <div class="row-between"><span class="muted">Low Fire</span><input type="checkbox" id="low-fire" checked></div>
+                            </div>
+                        </div>
+                        <div class="preview-card">
+                            <div class="preview-title">Live Glow Preview</div>
+                            <div class="avatar-preview" id="glow-preview">RN1</div>
+                            <small class="muted">Press <b>Right Shift</b> inside Minecraft to open the full RN1 Mod Menu.</small>
+                        </div>
+                    </div>
+                    <div style="margin-top:14px; display:flex; align-items:center; gap:12px;">
+                        <button id="save-cos-btn" class="play-now-btn mini">Save Cosmetics &amp; HUD</button>
+                        <span id="cos-status" class="muted"></span>
+                    </div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section id="view-settings" class="view">
+                    <h2 class="page-heading">Performance &amp; RAM Settings</h2>
+                    <div class="glass-card">
+                        <div class="row-between"><label>Allocated RAM: <strong id="ram-val">4</strong> GB</label><button id="auto-tune-btn" class="ghost-btn">⚡ Auto-Tune</button></div>
+                        <input type="range" id="ram-slider" min="2" max="16" value="4" class="range-input">
+                        <div class="row-between muted"><span id="sys-cpu">CPU: Detecting...</span><span id="sys-ram">Total RAM: Detecting...</span></div>
+                    </div>
+                </section>
+
+                <!-- ABOUT -->
+                <section id="view-about" class="view">
+                    <h2 class="page-heading">About RN1 Client v10.0 Ultimate</h2>
+                    <div class="glass-card">
+                        <h3 style="color:#c084fc;">RN1 CLIENT • MADE FOR PLAYERS</h3>
+                        <p class="muted" style="line-height:1.6;">Includes Fabric 1.21.11 Launcher, Modrinth Store, Mod Manager, Preset Switcher, Streamer Mode, Config Share Codes, Crash Doctor, Live Cosmetics Preview, and Right Shift In-Game Menu (HUD, Fullbright, Low Fire, Totem Counter, Ping, Cosmetics).</p>
+                    </div>
+                </section>
+            </main>
+            <footer class="bottom-bar">RN1 CLIENT v10.0 ULTIMATE <span class="sep">•</span> MADE FOR PLAYERS</footer>
+        </div>
+    </div>
+
+    <!-- CHANGELOG DRAWER -->
+    <div id="news-drawer" class="drawer hidden">
+        <div class="row-between"><h3>🔔 What's New in v10.0</h3><button class="icon-btn" onclick="toggleDrawer()">✕</button></div>
+        <div class="drawer-item"><strong>Right Shift Menu</strong><small>Tabbed HUD, PvP, Cosmetics & Streamer toggles in-game.</small></div>
+        <div class="drawer-item"><strong>Preset Switcher</strong><small>1-Click BoxPvP, Crystal PvP, Ultra FPS & Shaders.</small></div>
+        <div class="drawer-item"><strong>Config Share Codes</strong><small>Export & import your RN1 setup with friends.</small></div>
+        <div class="drawer-item"><strong>Crash Doctor</strong><small>Automatic error detection on game exit.</small></div>
+    </div>
+
+    <!-- SHARE CODE MODAL -->
+    <div id="share-modal" class="modal hidden">
+        <div class="modal-card">
+            <div class="row-between"><h3>📤 Config Share Code</h3><button class="icon-btn" onclick="closeShareModal()">✕</button></div>
+            <button class="play-now-btn mini full" onclick="exportCode()">Generate Share Code</button>
+            <input type="text" id="share-code-out" class="text-input" placeholder="Click Generate or paste RN1-... code here">
+            <button class="ghost-btn full" onclick="importCode()">Import Code</button>
+            <div id="share-msg" class="muted"></div>
+        </div>
+    </div>
+
+    <!-- CRASH DOCTOR MODAL -->
+    <div id="crash-modal" class="modal hidden">
+        <div class="modal-card" style="border-color:#ef4444;">
+            <div class="row-between"><h3 style="color:#fb7185;">⚠️ Crash Doctor</h3><button class="icon-btn" onclick="document.getElementById('crash-modal').classList.add('hidden')">✕</button></div>
+            <p class="muted" id="crash-text">Game closed unexpectedly.</p>
+            <button class="ghost-btn full" onclick="openModsFolder()">Open Mods Folder</button>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-card">
+            <div class="row-between"><h3>Sign In to RN1 Client</h3><button class="icon-btn" onclick="closeLoginModal()">✕</button></div>
+            <button id="login-ms-btn" class="play-now-btn mini full">Sign in with Microsoft</button>
+            <div class="divider">OR OFFLINE</div>
+            <input type="text" id="offline-name" class="text-input" placeholder="Username (e.g. _Rn1)">
+            <button id="login-offline-btn" class="ghost-btn full">Continue Offline</button>
+            <div id="login-msg" class="muted"></div>
+        </div>
+    </div>
+
+    <script>
+        let ipcRenderer = null;
+        try { ipcRenderer = require('electron').ipcRenderer; }
+        catch (e) { ipcRenderer = { send: () => {}, invoke: async () => ({ success: false, mods: [] }), on: () => {} }; }
+
+        let selectedProfile = 'boxpvp';
+        let customCapePath = '';
+        let streamerMode = false;
+        let installedModsCache = [];
+
+        document.getElementById('min-btn').onclick = () => ipcRenderer.send('win-minimize');
+        document.getElementById('max-btn').onclick = () => ipcRenderer.send('win-maximize');
+        document.getElementById('close-btn').onclick = () => ipcRenderer.send('win-close');
+
+        function openGameFolder() { ipcRenderer.invoke('open-game-folder'); }
+        function openModsFolder() { ipcRenderer.invoke('open-mods-folder'); }
+        function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); }
+        function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
+        function openShareModal() { document.getElementById('share-modal').classList.remove('hidden'); }
+        function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); }
+        function toggleDrawer() { document.getElementById('news-drawer').classList.toggle('hidden'); }
+
+        function toggleStreamerMode() {
+            streamerMode = !streamerMode;
+            document.body.classList.toggle('streamer-on', streamerMode);
+            document.getElementById('streamer-btn').textContent = streamerMode ? '🎥 Streamer: ON' : '🎥 Streamer: OFF';
+            document.getElementById('streamer-btn').classList.toggle('active', streamerMode);
+        }
+
+        function setPreset(p, btn) {
+            selectedProfile = p;
+            document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('status-text').textContent = `Active Preset: ${p.toUpperCase()} • Fabric 1.21.11`;
+        }
+
+        function switchView(id, btn) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            const target = btn || document.querySelector(`.nav-item[data-view="${id}"]`);
+            if (target) target.classList.add('active');
+            if (id === 'mods') loadInstalledMods();
+        }
+
+        function handleGlobalSearch(val) {
+            if (val.trim().length > 0 && !document.getElementById('view-servers').classList.contains('active')) {
+                switchView('servers');
+                document.getElementById('server-input').value = val;
+            }
+        }
+
+        function setServer(ip) {
+            document.getElementById('server-input').value = ip;
+            document.getElementById('status-text').textContent = streamerMode ? 'Server selected (hidden)' : 'Selected server: ' + ip;
+            switchView('home');
+        }
+
+        async function exportCode() {
+            const res = await ipcRenderer.invoke('export-share-code', {
+                profile: selectedProfile,
+                ram: document.getElementById('ram-slider').value,
+                scarfColor: document.getElementById('scarf-color').value
+            });
+            document.getElementById('share-code-out').value = res.code;
+            document.getElementById('share-msg').textContent = 'تم توليد الكود! انسخه وشاركه مع أصدقائك.';
+        }
+
+        async function importCode() {
+            const res = await ipcRenderer.invoke('import-share-code', document.getElementById('share-code-out').value);
+            if (res.success && res.config) {
+                if (res.config.ram) { document.getElementById('ram-slider').value = res.config.ram; document.getElementById('ram-val').textContent = res.config.ram; }
+                if (res.config.profile) selectedProfile = res.config.profile;
+                if (res.config.scarfColor) { document.getElementById('scarf-color').value = res.config.scarfColor; updatePreview(); }
+                document.getElementById('share-msg').textContent = '✅ تم استيراد الإعدادات بنجاح!';
+            } else {
+                document.getElementById('share-msg').textContent = res.error || 'كود غير صالح';
+            }
+        }
+
+        function updatePreview() {
+            const c = document.getElementById('scarf-color').value;
+            const p = document.getElementById('glow-preview');
+            p.style.borderColor = c;
+            p.style.boxShadow = `0 0 34px ${c}88, inset 0 0 20px ${c}44`;
+        }
+
+        function switchModsTab(tab) {
+            document.getElementById('subtab-installed').classList.toggle('active', tab === 'installed');
+            document.getElementById('subtab-store').classList.toggle('active', tab === 'store');
+            document.getElementById('mods-panel-installed').style.display = tab === 'installed' ? 'block' : 'none';
+            document.getElementById('mods-panel-store').style.display = tab === 'store' ? 'block' : 'none';
+            if (tab === 'installed') loadInstalledMods();
+            else if (document.getElementById('store-results').children.length === 0) searchStore();
+        }
+
+        async function loadInstalledMods() {
+            const list = await ipcRenderer.invoke('list-installed-mods');
+            installedModsCache = Array.isArray(list) ? list : [];
+            renderInstalledMods();
+        }
+
+        function renderInstalledMods() {
+            const container = document.getElementById('installed-mods-list');
+            const filter = (document.getElementById('filter-installed').value || '').toLowerCase();
+            const items = installedModsCache.filter(m => m.displayName.toLowerCase().includes(filter));
+            if (items.length === 0) { container.innerHTML = '<div class="empty-box">No mods found.</div>'; return; }
+            container.innerHTML = items.map(m => `
+                <div class="mod-row ${m.enabled ? '' : 'mod-off'}">
+                    <div class="mod-info"><strong>${m.displayName}</strong><small>${m.enabled ? 'Enabled' : 'Disabled'} • ${m.sizeKB} KB</small></div>
+                    <div class="mod-actions">
+                        <label class="switch"><input type="checkbox" ${m.enabled ? 'checked' : ''} onchange="toggleMod('${m.filename.replace(/'/g, "\\'")}')"><span class="slider"></span></label>
+                        <button class="danger-mini" onclick="deleteMod('${m.filename.replace(/'/g, "\\'")}')">🗑</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function toggleMod(f) { await ipcRenderer.invoke('toggle-mod', f); loadInstalledMods(); }
+        async function deleteMod(f) { await ipcRenderer.invoke('delete-mod', f); loadInstalledMods(); }
+
+        async function searchStore() {
+            const query = document.getElementById('store-search').value.trim();
+            const grid = document.getElementById('store-results');
+            grid.innerHTML = '<div class="empty-box">Searching Modrinth...</div>';
+            const res = await ipcRenderer.invoke('search-mods', { query, version: '1.21.11' });
+            if (!res.success || !res.mods || res.mods.length === 0) { grid.innerHTML = '<div class="empty-box">No mods found.</div>'; return; }
+            grid.innerHTML = res.mods.map(m => `
+                <div class="store-card">
+                    <div class="store-top"><img src="${m.icon_url || ''}" class="store-icon" onerror="this.style.display='none'"><div><h4>${m.title}</h4><small>${m.author}</small></div></div>
+                    <p>${(m.description || '').slice(0, 80)}...</p>
+                    <button class="play-now-btn mini full" onclick="installFromStore('${m.slug}', this)">⬇ Install</button>
+                </div>
+            `).join('');
+        }
+
+        async function installFromStore(slug, btn) {
+            btn.textContent = 'Installing...'; btn.disabled = true;
+            const res = await ipcRenderer.invoke('install-mod', { slug, version: '1.21.11' });
+            btn.textContent = res.success ? (res.alreadyInstalled ? '✓ Installed' : '✓ Done!') : 'Failed';
+            if (!res.success) btn.disabled = false;
+        }
+
+        const ramSlider = document.getElementById('ram-slider');
+        ramSlider.oninput = () => document.getElementById('ram-val').textContent = ramSlider.value;
+        let recRam = 4;
+        ipcRenderer.invoke('get-system-specs').then(specs => {
+            recRam = specs.recommendedRam;
+            document.getElementById('sys-cpu').textContent = `CPU Threads: ${specs.cpus}`;
+            document.getElementById('sys-ram').textContent = `Total RAM: ${specs.totalRamGB} GB`;
+        });
+        document.getElementById('auto-tune-btn').onclick = () => { ramSlider.value = recRam; document.getElementById('ram-val').textContent = recRam; };
+
+        document.getElementById('pick-cape-btn').onclick = async () => {
+            const res = await ipcRenderer.invoke('pick-custom-cape');
+            if (res.success) { customCapePath = res.path; document.getElementById('cape-style').value = 'custom'; }
+        };
+
+        document.getElementById('save-cos-btn').onclick = async () => {
+            await ipcRenderer.invoke('save-cosmetics', {
+                capeEnabled: document.getElementById('cape-enabled').checked,
+                capeStyle: document.getElementById('cape-style').value,
+                wingsEnabled: document.getElementById('wings-enabled').checked,
+                wingsStyle: document.getElementById('wings-style').value,
+                scarfEnabled: document.getElementById('scarf-enabled').checked,
+                scarfColor: document.getElementById('scarf-color').value,
+                showFps: document.getElementById('show-fps').checked,
+                fullbright: document.getElementById('fullbright').checked,
+                lowFire: document.getElementById('low-fire').checked,
+                streamerMode, customCapePath
+            });
+            document.getElementById('cos-status').textContent = 'Saved & Synced!';
+        };
+
+        function setAccountUI(name, subtitle, avatarUrl) {
+            document.getElementById('chip-name').textContent = name;
+            document.getElementById('greet-status').textContent = subtitle;
+            if (avatarUrl) { document.getElementById('chip-avatar').style.backgroundImage = `url('${avatarUrl}')`; document.getElementById('chip-avatar').textContent = ''; }
+            else { document.getElementById('chip-avatar').style.backgroundImage = 'none'; document.getElementById('chip-avatar').textContent = name[0].toUpperCase(); }
+            closeLoginModal();
+        }
+
+        document.getElementById('login-ms-btn').onclick = async () => {
+            document.getElementById('login-msg').textContent = 'Opening Microsoft login...';
+            const res = await ipcRenderer.invoke('login-microsoft');
+            if (res.success) setAccountUI(res.username, 'Online', `https://mc-heads.net/avatar/${res.uuid}/64`);
+            else document.getElementById('login-msg').textContent = 'Failed: ' + res.error;
+        };
+        document.getElementById('login-offline-btn').onclick = async () => {
+            const res = await ipcRenderer.invoke('login-offline', document.getElementById('offline-name').value);
+            if (res.success) setAccountUI(res.username, 'Online', null);
+            else document.getElementById('login-msg').textContent = res.error;
+        };
+
+        document.getElementById('play-btn').onclick = () => {
+            ipcRenderer.send('launch-game', {
+                ram: ramSlider.value, version: '1.21.11', profile: selectedProfile,
+                autoConnectServer: document.getElementById('server-input').value
+            });
+        };
+
+        ipcRenderer.on('launch-status', (_, msg) => document.getElementById('status-text').textContent = msg);
+        ipcRenderer.on('launch-progress', (_, p) => {
+            if (p && p.total > 0) document.getElementById('progress-bar').style.width = Math.min(100, Math.round((p.task / p.total) * 100)) + '%';
+        });
+        ipcRenderer.on('require-login', () => openLoginModal());
+        ipcRenderer.on('crash-report', (_, rep) => {
+            document.getElementById('crash-text').textContent = `Exit Code ${rep.code}: ${rep.reason}`;
+            document.getElementById('crash-modal').classList.remove('hidden');
+        });
+        ipcRenderer.on('launch-state', (_, st) => {
+            document.getElementById('play-btn').disabled = !!st.launching;
+            document.getElementById('play-btn-label').textContent = st.launching ? 'Launching...' : 'Play Now';
+        });
+        ipcRenderer.invoke('get-saved-session').then(s => {
+            if (s && s.type === 'offline' && s.username) setAccountUI(s.username, 'Online', null);
+        });
+        updatePreview();
+    </script>
+</body>
+</html>
