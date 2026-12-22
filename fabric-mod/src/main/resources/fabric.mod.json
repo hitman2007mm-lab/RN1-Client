@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "rn1client",
+  "version": "${version}",
+  "name": "RN1 Client Mod",
+  "description": "RN1 Client v10.0 in-game Purple Mod Menu (Right Shift), PvP HUD, Fullbright (G), Totem Counter & Local Cosmetics.",
+  "authors": ["Rn1"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.rn1.client.Rn1HudClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
