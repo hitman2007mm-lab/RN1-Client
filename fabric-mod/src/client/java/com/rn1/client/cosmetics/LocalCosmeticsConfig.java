@@ -59,4 +59,24 @@ public class LocalCosmeticsConfig {
             }
         } catch (Exception ignored) {}
     }
+
+    public int parseColor(String hex, int fallback) {
+        if (hex == null || hex.isBlank()) {
+            return fallback;
+        }
+        try {
+            String clean = hex.trim();
+            if (clean.startsWith("#")) {
+                clean = clean.substring(1);
+            }
+            if (clean.length() == 6) {
+                return 0xFF000000 | Integer.parseInt(clean, 16);
+            }
+            if (clean.length() == 8) {
+                return (int) Long.parseLong(clean, 16);
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return fallback;
+    }
 }
