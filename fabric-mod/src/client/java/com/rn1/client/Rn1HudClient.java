@@ -35,6 +35,7 @@ public class Rn1HudClient implements ClientModInitializer {
         fullbrightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.rn1client.fullbright", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, RN1_CATEGORY));
 
+        // استبدال شاشة البداية الأصلية بشاشة RN1 Client
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
                 client.setScreen(new Rn1TitleScreen());
