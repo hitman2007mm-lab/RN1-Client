@@ -21,6 +21,7 @@ public class LocalCosmeticsConfig {
     public boolean haloEnabled = false;
     public String haloColor = "#a855f7";
 
+    // HUD Core
     public boolean showFps = true;
     public boolean showKeystrokes = true;
     public boolean showSprint = true;
@@ -28,14 +29,26 @@ public class LocalCosmeticsConfig {
     public boolean showArmor = true;
     public boolean showTotem = true;
 
+    // Lunar-style Extra Mods
+    public boolean showCoords = false;
+    public boolean showDayCounter = false;
+    public boolean showCrosshair = true;
+    public boolean showCps = false;
+    public boolean showPotions = false;
+    public boolean showCompass = false;
+    public boolean freelook = false;
+
+    // Utility & Streamer
     public boolean fullbright = false;
     public boolean lowFire = true;
     public boolean zoomEnabled = true;
     public boolean streamerMode = false;
 
+    // HUD Styling & Size
     public String hudTextColor = "#A855F7";
     public boolean hudTextShadow = true;
     public boolean hudShowBackground = true;
+    public float hudScale = 1.0f;
 
     public static LocalCosmeticsConfig get() {
         return INSTANCE;
