@@ -33,6 +33,10 @@ public class LocalCosmeticsConfig {
     public boolean zoomEnabled = true;
     public boolean streamerMode = false;
 
+    public String hudTextColor = "#A855F7";
+    public boolean hudTextShadow = true;
+    public boolean hudShowBackground = true;
+
     public static LocalCosmeticsConfig get() {
         return INSTANCE;
     }
